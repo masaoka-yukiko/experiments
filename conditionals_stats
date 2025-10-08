@@ -1,0 +1,36 @@
+install.packages('multcomp')
+install.packages("lme4")
+install.packages('ggplot2')
+install.packages('tidyverse')
+install.packages('hrbrthemes')
+install.packages('viridis')
+
+library(lme4)
+library(multcomp)
+
+data <- read.csv('cond_data1.csv')
+
+model <- lmer(Value ~ condition + (1 | hash),
+              data = data)
+summary(model)
+
+comparisons <- glht(model, linfct = mcp(condition = "Tukey"))
+summary(comparisons)
+
+
+library(tidyverse)
+library(viridis)
+
+# Plot
+data %>%
+  ggplot( aes(x=condition, y=Value, fill=condition)) +
+  geom_boxplot() +
+  #scale_fill_viridis(discrete = TRUE, alpha=0.6) +
+  geom_jitter(color="black", size=0.4, alpha=0.9) +
+  #theme_ipsum() +
+  theme(
+    legend.position="none",
+    plot.title = element_text(size=11)
+  ) +
+  ggtitle("Experiment results") +
+  xlab("")
